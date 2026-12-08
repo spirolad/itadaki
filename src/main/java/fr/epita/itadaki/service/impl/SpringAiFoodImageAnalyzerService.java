@@ -1,16 +1,19 @@
-package fr.epita.itadaki.food;
+package fr.epita.itadaki.service.impl;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
-@Component
-public class SpringAiFoodImageAnalyzer implements FoodImageAnalyzer {
+import fr.epita.itadaki.service.FoodImageAnalyzerService;
+import fr.epita.itadaki.model.FoodAnalysisResponse;
+
+@Service
+public class SpringAiFoodImageAnalyzerService implements FoodImageAnalyzerService {
 
 	private final ChatClient chatClient;
 
-	public SpringAiFoodImageAnalyzer(ChatClient.Builder chatClientBuilder) {
+	public SpringAiFoodImageAnalyzerService(ChatClient.Builder chatClientBuilder) {
 		this.chatClient = chatClientBuilder.build();
 	}
 

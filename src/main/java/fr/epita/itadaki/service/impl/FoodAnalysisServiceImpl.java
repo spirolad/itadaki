@@ -1,4 +1,4 @@
-package fr.epita.itadaki.food;
+package fr.epita.itadaki.service.impl;
 
 import java.io.IOException;
 import java.util.List;
@@ -12,23 +12,31 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
-@Service
-public class FoodAnalysisService {
+import fr.epita.itadaki.exception.FoodAnalysisProviderException;
+import fr.epita.itadaki.exception.FoodImageTooLargeException;
+import fr.epita.itadaki.exception.InvalidFoodImageException;
+import fr.epita.itadaki.model.FoodAnalysisResponse;
+import fr.epita.itadaki.service.FoodAnalysisService;
+import fr.epita.itadaki.service.FoodImageAnalyzerService;
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(FoodAnalysisService.class);
+@Service
+public class FoodAnalysisServiceImpl implements FoodAnalysisService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(FoodAnalysisServiceImpl.class);
 	private static final List<String> SUPPORTED_TYPES = List.of(
 			MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, "image/webp");
 
-	private final FoodImageAnalyzer analyzer;
+	private final FoodImageAnalyzerService analyzer;
 	private final long maxImageSizeBytes;
 
-	public FoodAnalysisService(
-			FoodImageAnalyzer analyzer,
+	public FoodAnalysisServiceImpl(
+			FoodImageAnalyzerService analyzer,
 			@Value("${food-analysis.max-image-size:10MB}") DataSize maxImageSize) {
 		this.analyzer = analyzer;
 		this.maxImageSizeBytes = maxImageSize.toBytes();
 	}
 
+	@Override
 	public FoodAnalysisResponse analyze(MultipartFile image) {
 		if (image == null || image.isEmpty()) {
 			throw new InvalidFoodImageException("An image file is required.");

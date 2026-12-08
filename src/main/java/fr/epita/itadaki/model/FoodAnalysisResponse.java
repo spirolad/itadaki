@@ -1,4 +1,4 @@
-package fr.epita.itadaki.food;
+package fr.epita.itadaki.model;
 
 import java.util.List;
 
