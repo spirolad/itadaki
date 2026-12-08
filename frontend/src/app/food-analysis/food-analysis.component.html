@@ -1,0 +1,281 @@
+<main class="container py-4 py-lg-5">
+  <nav class="navbar px-0 mb-5" aria-label="Navigation principale">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/" aria-label="Itadaki, accueil">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M5 18.5h22a11 11 0 0 1-22 0Z" />
+          <path d="M8 14.5h16M12 10.5v4m8-4v4M16 5.5v9" />
+          <circle cx="16" cy="21" r="2" />
+        </svg>
+      </span>
+      itadaki
+    </a>
+    <span class="small text-secondary d-flex align-items-center gap-2">
+      <span class="status-dot"></span>
+      Votre assiette, en clair
+    </span>
+  </nav>
+
+  <section class="text-center mb-5">
+    <p class="eyebrow text-uppercase fw-semibold small mb-3">
+      <span class="eyebrow-line"></span>
+      Mieux comprendre son repas
+    </p>
+    <h1 class="display-5 fw-bold mb-3">
+      Une photo.<br />
+      <span class="text-success">Et votre assiette raconte.</span>
+    </h1>
+    <p class="text-secondary mb-0">
+      Repérez les aliments et obtenez une estimation nutritionnelle, simplement.
+    </p>
+  </section>
+
+  <div class="row g-4 align-items-stretch">
+    <section class="col-lg-5" aria-labelledby="upload-title">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+              <p class="step-label text-uppercase fw-semibold small mb-1">Étape 01</p>
+              <h2 id="upload-title" class="h5 fw-bold mb-0">Ajoutez votre photo</h2>
+            </div>
+            <span class="step-number">01</span>
+          </div>
+
+          @if (previewUrl(); as imageUrl) {
+            <div class="preview-wrap">
+              <img
+                class="preview-image rounded-4"
+                [src]="imageUrl"
+                [alt]="'Aperçu de ' + selectedFile()?.name"
+              />
+              <div class="preview-overlay rounded-bottom-4">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                  <span class="file-check">✓</span>
+                  <span class="d-grid text-white text-truncate">
+                    <strong class="small text-truncate">{{ selectedFile()?.name }}</strong>
+                    <small class="opacity-75">
+                      {{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} Mo
+                    </small>
+                  </span>
+                </div>
+                <button
+                  class="btn btn-sm btn-outline-light rounded-circle remove-button"
+                  type="button"
+                  [disabled]="isLoading()"
+                  aria-label="Retirer l’image"
+                  (click)="removeImage()"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          } @else {
+            <label
+              class="drop-zone d-flex flex-column align-items-center justify-content-center rounded-4"
+              [class.is-dragging]="isDragging()"
+              [class.has-error]="errorMessage()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)"
+            >
+              <input
+                class="visually-hidden"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Choisir une photo de repas"
+                (change)="onFileSelected($event)"
+              />
+              <span class="upload-icon d-grid place-items-center mb-3" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M24 31V11m0 0-7 7m7-7 7 7" />
+                  <path d="M12 27v8a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-8" />
+                </svg>
+              </span>
+              <span class="fw-semibold small">Déposez votre photo ici</span>
+              <span class="text-secondary small mt-1">
+                ou <span class="browse-link fw-semibold text-decoration-underline">parcourez vos fichiers</span>
+              </span>
+              <span class="text-secondary-emphasis opacity-75 small mt-3">
+                JPEG, PNG ou WebP · 10 Mo max
+              </span>
+            </label>
+          }
+
+          @if (errorMessage(); as message) {
+            <div class="alert alert-danger py-2 mt-3 mb-0 small" role="alert">
+              <strong class="me-1">!</strong>{{ message }}
+            </div>
+          }
+
+          <button
+            class="btn btn-success w-100 py-3 mt-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
+            type="button"
+            [disabled]="!selectedFile() || isLoading()"
+            (click)="analyze()"
+          >
+            @if (isLoading()) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              Analyse en cours…
+            } @else {
+              Analyser mon assiette
+              <span aria-hidden="true">↗</span>
+            }
+          </button>
+          <p class="privacy-note text-secondary small text-center mt-3 mb-0">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 7V5a4 4 0 1 1 8 0v2m-9 0h10v7H3z" />
+            </svg>
+            Votre photo est utilisée uniquement pour cette analyse.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-lg-7" aria-labelledby="results-title" aria-live="polite" [attr.aria-busy]="isLoading()">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+              <p class="step-label text-uppercase fw-semibold small mb-1">Étape 02</p>
+              <h2 id="results-title" class="h5 fw-bold mb-0">Dans votre assiette</h2>
+            </div>
+            @if (result()) {
+              <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">Résultat</span>
+            } @else {
+              <span class="step-number">02</span>
+            }
+          </div>
+
+          @if (isLoading()) {
+            <div class="empty-state d-flex flex-column align-items-center justify-content-center text-center">
+              <div class="spinner-border text-success mb-3" role="status">
+                <span class="visually-hidden">Analyse en cours</span>
+              </div>
+              <h3 class="h6 fw-bold">On regarde de plus près…</h3>
+              <p class="small text-secondary mb-3">
+                Les aliments et leurs apports sont en cours d’estimation.
+              </p>
+              <div class="progress loading-track" role="status" aria-label="Analyse en cours">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 65%"></div>
+              </div>
+            </div>
+          } @else if (result(); as analysis) {
+            <div class="analysis-result">
+              <div class="calorie-card rounded-4 p-3 p-sm-4 d-flex align-items-center justify-content-between">
+                <div>
+                  <span class="metric-label text-uppercase fw-semibold">Énergie estimée</span>
+                  <p class="calorie-value fw-bold mb-0">
+                    {{ analysis.totalEstimatedCalories | number }}
+                    <span class="fs-6 fw-semibold">kcal</span>
+                  </p>
+                </div>
+                <span class="calorie-icon d-grid place-items-center rounded-4" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" fill="none">
+                    <path d="M22 4 10 22h9l-1 14 12-19h-9l1-13Z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div class="row g-2 mt-1" aria-label="Macronutriments estimés">
+                <div class="col-4">
+                  <div class="macro-card rounded-3 h-100">
+                    <span class="macro-dot fat"></span>
+                    <span class="d-block text-secondary small">Lipides</span>
+                    <strong>{{ analysis.totalEstimatedFatGrams }}<small> g</small></strong>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="macro-card rounded-3 h-100">
+                    <span class="macro-dot carbs"></span>
+                    <span class="d-block text-secondary small">Glucides</span>
+                    <strong>{{ analysis.totalEstimatedCarbohydrateGrams }}<small> g</small></strong>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="macro-card rounded-3 h-100">
+                    <span class="macro-dot protein"></span>
+                    <span class="d-block text-secondary small">Protéines</span>
+                    <strong>{{ analysis.totalEstimatedProteinGrams }}<small> g</small></strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="food-list mt-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h3 class="h6 fw-bold mb-0">Aliments repérés</h3>
+                  <span class="badge text-bg-light">{{ analysis.foods.length }}</span>
+                </div>
+                @if (analysis.foods.length > 0) {
+                  <ul class="list-group list-group-flush">
+                    @for (food of analysis.foods; track $index) {
+                      <li class="list-group-item px-0 py-2 d-flex align-items-center gap-2">
+                        <span class="food-bullet"></span>
+                        <span class="flex-grow-1 small">{{ food.name }}</span>
+                        <span class="text-secondary small">{{ food.estimatedCalories }} kcal</span>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="text-secondary small mb-0">
+                    Aucun aliment n’a pu être identifié sur cette photo.
+                  </p>
+                }
+              </div>
+
+              <div
+                class="balance-card alert mt-3 mb-0"
+                [class.alert-success]="analysis.isMealBalanced === true"
+                [class.alert-warning]="analysis.isMealBalanced === false || analysis.isMealBalanced === null"
+              >
+                <div class="d-flex align-items-start gap-2">
+                  <span class="balance-icon fw-bold" aria-hidden="true">
+                    @if (analysis.isMealBalanced === true) {
+                      ✓
+                    } @else if (analysis.isMealBalanced === false) {
+                      !
+                    } @else {
+                      ···
+                    }
+                  </span>
+                  <div>
+                    <h3 class="h6 fw-bold mb-1">
+                      @if (analysis.isMealBalanced === true) {
+                        Un repas qui semble équilibré
+                      } @else if (analysis.isMealBalanced === false) {
+                        Un repas à compléter
+                      } @else {
+                        Équilibre non déterminé
+                      }
+                    </h3>
+                    <p class="small mb-0">{{ analysis.balanceAssessment }}</p>
+                  </div>
+                </div>
+              </div>
+              <p class="text-secondary small mt-2 mb-0 estimate-disclaimer">
+                Ces valeurs sont des estimations visuelles et peuvent différer du contenu réel de votre assiette.
+              </p>
+            </div>
+          } @else {
+            <div class="empty-state d-flex flex-column align-items-center justify-content-center text-center">
+              <span class="display-4 mb-3" role="img" aria-label="Assiette">🍽️</span>
+              <h3 class="h6 fw-bold">Votre analyse apparaîtra ici</h3>
+              <p class="small text-secondary mb-0">
+                Ajoutez une photo de votre repas pour découvrir les aliments et leurs estimations.
+              </p>
+              <div class="empty-hint bg-body-tertiary text-secondary rounded-pill small mt-4 px-3 py-2">
+                <span aria-hidden="true">✦</span>
+                Une bonne lumière aide à mieux reconnaître les aliments.
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="d-flex flex-column flex-sm-row justify-content-between gap-2 text-secondary small mt-4">
+    <span>itadaki <span class="text-body-tertiary">·</span> nourrir sa curiosité</span>
+    <span>Les résultats ne remplacent pas un avis médical ou nutritionnel.</span>
+  </footer>
+</main>

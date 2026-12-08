@@ -1,0 +1,43 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+:root {
+  color-scheme: light;
+  font-family: var(--bs-body-font-family);
+  color: #242a24;
+  background: #f7f7f2;
+  --bs-primary: #336d4b;
+  --bs-primary-rgb: 51, 109, 75;
+  --bs-success: #336d4b;
+  --bs-success-rgb: 51, 109, 75;
+}
+
+.btn-success {
+  --bs-btn-bg: #336d4b;
+  --bs-btn-border-color: #336d4b;
+  --bs-btn-hover-bg: #28583c;
+  --bs-btn-hover-border-color: #28583c;
+  --bs-btn-active-bg: #28583c;
+  --bs-btn-active-border-color: #28583c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f7f7f2;
+  color: #242a24;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  color: #28583c;
+  background: #d7e8d8;
+}
