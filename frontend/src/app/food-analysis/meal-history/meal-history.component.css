@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.meal-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 12px;
+}
+
+.meal-history-entry.is-selected {
+  color: #242a24;
+  background-color: #f2f7f0;
+  border-color: #cbdcc8;
+  box-shadow: 0 3px 12px rgb(51 79 49 / 6%);
+}

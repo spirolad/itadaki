@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.loading-track {
+  width: 150px;
+  height: 5px;
+}
+
+.calorie-card {
+  border: 1px solid #e6eee3;
+  background: radial-gradient(ellipse at 94% 8%, #dcebd8, #f5f8f3 60%);
+}
+
+.metric-label {
+  color: #80927c;
+}
+
+.calorie-value {
+  font-size: clamp(1.8rem, 5vw, 2rem);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+
+.calorie-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  background: #e6efe4;
+}
+
+.calorie-icon svg {
+  width: 25px;
+  fill: #699469;
+}
+
+.macro-card {
+  position: relative;
+  min-height: 67px;
+  padding: 9px 10px 8px 20px;
+  border: 1px solid #eff0eb;
+  background: #fff;
+  font-size: 0.85rem;
+}
+
+.macro-card small {
+  color: #777d74;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.macro-dot,
+.food-bullet {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.macro-dot {
+  position: absolute;
+  top: 14px;
+  left: 9px;
+}
+
+.macro-dot.fat {
+  background: #e6aa61;
+}
+
+.macro-dot.carbs {
+  background: #82a978;
+}
+
+.macro-dot.protein {
+  background: #8c9fc3;
+}
+
+.food-bullet {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  background: #94ae8c;
+}
+
+.balance-card.is-balanced {
+  border-color: #d5e8d1;
+  background: #eff7ed;
+}
+
+.balance-card.needs-balance {
+  border-color: #f0dfb8;
+  background: #fff8e9;
+}
+
+.balance-icon {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: rgb(51 109 75 / 12%);
+  color: #336d4b;
+}
+
+.goal-assessment-card {
+  border: 1px solid #e1ebdf;
+  background: #f4f8f2;
+  color: #354b37;
+}
+
+@media (max-width: 575.98px) {
+  .macro-card {
+    padding-left: 17px;
+    font-size: 0.78rem;
+  }
+
+  .macro-dot {
+    left: 6px;
+  }
+}

@@ -1,0 +1,310 @@
+<div
+  class="h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"
+  aria-labelledby="results-title"
+  aria-live="polite"
+  [attr.aria-busy]="isLoading"
+>
+  <div class="mb-4 flex items-center justify-between">
+    <div>
+      <p class="mb-1 text-[0.68rem] font-semibold uppercase tracking-wide text-[#8a9b86]">
+        Étape 02
+      </p>
+      <h2 id="results-title" class="m-0 text-lg font-bold">Dans votre assiette</h2>
+    </div>
+    @if (result) {
+      <span class="rounded-full bg-[#e6efe4] px-3 py-2 text-xs font-semibold text-[#336d4b]"
+        >Résultat</span
+      >
+    } @else {
+      <span
+        class="grid size-[34px] place-items-center rounded-full bg-[#f5f6f1] text-xs font-bold text-[#a4a99e]"
+        >02</span
+      >
+    }
+  </div>
+
+  @if (isLoading) {
+    <div
+      class="flex min-h-[330px] flex-col items-center justify-center text-center max-sm:min-h-[280px]"
+    >
+      <div
+        class="mb-3 size-8 animate-spin rounded-full border-4 border-[#dcebd8] border-t-[#336d4b]"
+        role="status"
+      >
+        <span class="sr-only">Analyse en cours</span>
+      </div>
+      <h3 class="mb-2 text-sm font-bold">On regarde de plus près…</h3>
+      <p class="mb-3 text-sm text-[#73796f]">
+        Les aliments et leurs apports sont en cours d’estimation.
+      </p>
+      <div
+        class="loading-track overflow-hidden rounded-full bg-[#e8eee5]"
+        role="status"
+        aria-label="Analyse en cours"
+      >
+        <div class="h-full w-[65%] animate-pulse rounded-full bg-[#6b9b74]"></div>
+      </div>
+    </div>
+  } @else if (result; as analysis) {
+    <div class="analysis-result">
+      <div class="calorie-card flex items-center justify-between rounded-2xl p-3 sm:p-4">
+        <div>
+          <span class="metric-label text-[0.68rem] font-semibold uppercase">Énergie estimée</span>
+          <p class="calorie-value mb-0 font-bold">
+            {{ analysis.totalEstimatedCalories | number }}
+            <span class="text-base font-semibold">kcal</span>
+          </p>
+        </div>
+        <span class="calorie-icon grid place-items-center rounded-2xl" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M22 4 10 22h9l-1 14 12-19h-9l1-13Z" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="mt-3 grid grid-cols-3 gap-2" aria-label="Macronutriments estimés">
+        <div>
+          <div class="macro-card h-full rounded-lg">
+            <span class="macro-dot fat"></span>
+            <span class="block text-xs text-[#73796f]">Lipides</span>
+            <strong>{{ analysis.totalEstimatedFatGrams }}<small> g</small></strong>
+          </div>
+        </div>
+        <div>
+          <div class="macro-card h-full rounded-lg">
+            <span class="macro-dot carbs"></span>
+            <span class="block text-xs text-[#73796f]">Glucides</span>
+            <strong>{{ analysis.totalEstimatedCarbohydrateGrams }}<small> g</small></strong>
+          </div>
+        </div>
+        <div>
+          <div class="macro-card h-full rounded-lg">
+            <span class="macro-dot protein"></span>
+            <span class="block text-xs text-[#73796f]">Protéines</span>
+            <strong>{{ analysis.totalEstimatedProteinGrams }}<small> g</small></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="m-0 text-sm font-bold">Aliments repérés</h3>
+          <div class="flex items-center gap-2">
+            @if (mealId && !correctionFoods()) {
+              <button
+                class="rounded-md border border-[#336d4b] px-2.5 py-1 text-xs font-semibold text-[#336d4b] hover:bg-[#f2f7f0]"
+                type="button"
+                (click)="startCorrection()"
+              >
+                Corriger
+              </button>
+            }
+            <span class="rounded-full bg-[#f1f5ee] px-2.5 py-1 text-xs text-[#535b51]">{{
+              analysis.foods.length
+            }}</span>
+          </div>
+        </div>
+        @if (correctionFoods(); as foods) {
+          @for (food of foods; track $index) {
+            <div class="mb-2 rounded-lg border border-[#e8eee5] p-2">
+              <div class="flex gap-2">
+                <input
+                  class="min-w-0 flex-1 rounded-md border border-[#d9e1d6] px-2.5 py-1.5 text-sm outline-none focus:border-[#6b9b74] focus:ring-2 focus:ring-[#336d4b]/20"
+                  type="text"
+                  maxlength="200"
+                  aria-label="Nom de l’aliment"
+                  [value]="food.name"
+                  (input)="updateFoodName($index, $event)"
+                />
+                <button
+                  class="rounded-md border border-red-300 px-2.5 py-1 text-sm text-red-700 hover:bg-red-50"
+                  type="button"
+                  aria-label="Supprimer cet aliment"
+                  (click)="removeFood($index)"
+                >
+                  ×
+                </button>
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+                <div>
+                  <label class="mb-1 block text-xs">Calories</label>
+                  <input
+                    class="w-full rounded-md border border-[#d9e1d6] px-2 py-1.5 text-sm outline-none focus:border-[#6b9b74] focus:ring-2 focus:ring-[#336d4b]/20"
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="food.estimatedCalories"
+                    (input)="updateFoodNumber($index, 'estimatedCalories', $event)"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs">Lipides (g)</label>
+                  <input
+                    class="w-full rounded-md border border-[#d9e1d6] px-2 py-1.5 text-sm outline-none focus:border-[#6b9b74] focus:ring-2 focus:ring-[#336d4b]/20"
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="food.estimatedFatGrams"
+                    (input)="updateFoodNumber($index, 'estimatedFatGrams', $event)"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs">Glucides (g)</label>
+                  <input
+                    class="w-full rounded-md border border-[#d9e1d6] px-2 py-1.5 text-sm outline-none focus:border-[#6b9b74] focus:ring-2 focus:ring-[#336d4b]/20"
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="food.estimatedCarbohydrateGrams"
+                    (input)="updateFoodNumber($index, 'estimatedCarbohydrateGrams', $event)"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs">Protéines (g)</label>
+                  <input
+                    class="w-full rounded-md border border-[#d9e1d6] px-2 py-1.5 text-sm outline-none focus:border-[#6b9b74] focus:ring-2 focus:ring-[#336d4b]/20"
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="food.estimatedProteinGrams"
+                    (input)="updateFoodNumber($index, 'estimatedProteinGrams', $event)"
+                  />
+                </div>
+              </div>
+            </div>
+          }
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button
+              class="rounded-md border border-[#cbd2c8] px-2.5 py-1 text-xs text-[#535b51] hover:bg-[#f7f7f2]"
+              type="button"
+              (click)="addFood()"
+            >
+              + Ajouter un aliment
+            </button>
+            <button
+              class="rounded-md bg-[#336d4b] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#28583c] disabled:cursor-not-allowed disabled:opacity-50"
+              type="button"
+              [disabled]="savingCorrection || !isCorrectionValid()"
+              (click)="requestCorrection()"
+            >
+              @if (savingCorrection) {
+                <span
+                  class="mr-1 inline-block size-3 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                  aria-hidden="true"
+                ></span>
+                Enregistrement…
+              } @else {
+                Enregistrer la correction
+              }
+            </button>
+            <button
+              class="rounded-md px-2 py-1 text-xs text-[#73796f] hover:underline disabled:opacity-50"
+              type="button"
+              [disabled]="savingCorrection"
+              (click)="cancelCorrection()"
+            >
+              Annuler
+            </button>
+          </div>
+          <p class="mt-2 mb-0 text-xs text-[#73796f]">
+            Les totaux et l’évaluation de l’équilibre seront recalculés selon votre objectif.
+          </p>
+          @if (correctionError; as message) {
+            <div
+              class="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              role="alert"
+            >
+              {{ message }}
+            </div>
+          }
+        } @else if (analysis.foods.length > 0) {
+          <ul class="m-0 list-none p-0">
+            @for (food of analysis.foods; track $index) {
+              <li class="flex items-center gap-2 border-b border-[#eff0eb] py-2 last:border-0">
+                <span class="food-bullet"></span>
+                <span class="min-w-0 flex-1 text-sm">{{ food.name }}</span>
+                <span class="text-xs text-[#73796f]">{{ food.estimatedCalories }} kcal</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="mb-0 text-sm text-[#73796f]">
+            Aucun aliment n’a pu être identifié sur cette photo.
+          </p>
+          @if (mealId) {
+            <button
+              class="mt-2 rounded-md border border-[#336d4b] px-2.5 py-1 text-xs font-semibold text-[#336d4b] hover:bg-[#f2f7f0]"
+              type="button"
+              (click)="startCorrection()"
+            >
+              Ajouter les aliments manquants
+            </button>
+          }
+        }
+      </div>
+
+      <div
+        class="balance-card mt-3 mb-0 rounded-xl border p-3"
+        [class.is-balanced]="analysis.isMealBalanced === true"
+        [class.needs-balance]="
+          analysis.isMealBalanced === false || analysis.isMealBalanced === null
+        "
+      >
+        <div class="flex items-start gap-2">
+          <span class="balance-icon font-bold" aria-hidden="true">
+            @if (analysis.isMealBalanced === true) {
+              ✓
+            } @else if (analysis.isMealBalanced === false) {
+              !
+            } @else {
+              ···
+            }
+          </span>
+          <div>
+            <h3 class="mb-1 text-sm font-bold">
+              @if (analysis.isMealBalanced === true) {
+                Un repas qui semble équilibré
+              } @else if (analysis.isMealBalanced === false) {
+                Un repas à compléter
+              } @else {
+                Équilibre non déterminé
+              }
+            </h3>
+            <p class="mb-0 text-sm">{{ analysis.balanceAssessment }}</p>
+          </div>
+        </div>
+      </div>
+      @if (analysis.goalAssessment) {
+        <div class="goal-assessment-card mt-3 rounded-lg p-3">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="m-0 text-sm font-bold">En lien avec votre objectif</h3>
+            <span
+              class="rounded-full bg-[#e6efe4] px-2.5 py-1 text-xs font-semibold text-[#336d4b]"
+            >
+              {{ activeGoalLabel }}
+            </span>
+          </div>
+          <p class="mb-0 text-sm">{{ analysis.goalAssessment }}</p>
+        </div>
+      }
+      <p class="mt-2 mb-0 text-xs text-[#73796f]">
+        Ces valeurs sont des estimations visuelles et peuvent différer du contenu réel de votre
+        assiette.
+      </p>
+    </div>
+  } @else {
+    <div
+      class="flex min-h-[330px] flex-col items-center justify-center text-center max-sm:min-h-[280px]"
+    >
+      <span class="mb-3 text-5xl" role="img" aria-label="Assiette">🍽️</span>
+      <h3 class="mb-2 text-sm font-bold">Votre analyse apparaîtra ici</h3>
+      <p class="mb-0 text-sm text-[#73796f]">
+        Ajoutez une photo de votre repas pour découvrir les aliments et leurs estimations.
+      </p>
+      <div class="mt-4 rounded-full bg-[#f1f5ee] px-3 py-2 text-xs text-[#73796f]">
+        <span aria-hidden="true">✦</span>
+        Une bonne lumière aide à mieux reconnaître les aliments.
+      </div>
+    </div>
+  }
+</div>
