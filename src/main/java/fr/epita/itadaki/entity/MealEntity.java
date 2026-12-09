@@ -3,8 +3,8 @@ package fr.epita.itadaki.entity;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -42,10 +42,6 @@ public class MealEntity {
 	@Lob
 	@Column(nullable = false)
 	private String imageBase64;
-
-	@Lob
-	@Column(name = "analysis_json")
-	private String legacyAnalysisJson;
 
 	@Enumerated(EnumType.STRING)
 	@Column(length = 32)
