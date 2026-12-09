@@ -11,7 +11,8 @@ public record FoodAnalysisResponse(
 		boolean caloriesAreEstimates,
 		boolean macrosAreEstimates,
 		Boolean isMealBalanced,
-		String balanceAssessment) {
+		String balanceAssessment,
+		String goalAssessment) {
 
 	public record FoodEstimate(
 			String name,

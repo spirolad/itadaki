@@ -9,7 +9,9 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 
 import fr.epita.itadaki.exception.FoodAnalysisProviderException;
 import fr.epita.itadaki.exception.FoodImageTooLargeException;
+import fr.epita.itadaki.exception.InvalidMealCorrectionException;
 import fr.epita.itadaki.exception.InvalidFoodImageException;
+import fr.epita.itadaki.exception.MealNotFoundException;
 
 @RestControllerAdvice
 public class FoodAnalysisExceptionHandler {
@@ -36,6 +38,18 @@ public class FoodAnalysisExceptionHandler {
 	@ResponseStatus(HttpStatus.BAD_GATEWAY)
 	public ErrorResponse handleProviderError(FoodAnalysisProviderException exception) {
 		return new ErrorResponse("ANALYSIS_PROVIDER_ERROR", exception.getMessage());
+	}
+
+	@ExceptionHandler(InvalidMealCorrectionException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	public ErrorResponse handleInvalidCorrection(InvalidMealCorrectionException exception) {
+		return new ErrorResponse("INVALID_MEAL_CORRECTION", exception.getMessage());
+	}
+
+	@ExceptionHandler(MealNotFoundException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	public ErrorResponse handleMealNotFound() {
+		return new ErrorResponse("MEAL_NOT_FOUND", "The requested meal was not found.");
 	}
 
 	public record ErrorResponse(String code, String message) {

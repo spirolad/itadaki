@@ -1,6 +1,6 @@
 # Itadaki — frontend
 
-Interface Angular standalone avec Bootstrap pour envoyer une photo au service d’analyse du repas.
+Interface Angular standalone stylée avec Tailwind CSS pour envoyer une photo au service d’analyse du repas.
 
 ## Développement
 

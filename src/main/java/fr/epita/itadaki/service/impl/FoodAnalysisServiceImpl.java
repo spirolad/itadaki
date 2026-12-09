@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -16,28 +14,34 @@ import fr.epita.itadaki.exception.FoodAnalysisProviderException;
 import fr.epita.itadaki.exception.FoodImageTooLargeException;
 import fr.epita.itadaki.exception.InvalidFoodImageException;
 import fr.epita.itadaki.model.FoodAnalysisResponse;
+import fr.epita.itadaki.model.MealGoal;
+import fr.epita.itadaki.model.MealResponse;
 import fr.epita.itadaki.service.FoodAnalysisService;
 import fr.epita.itadaki.service.FoodImageAnalyzerService;
+import fr.epita.itadaki.service.MealHistoryService;
 
 @Service
 public class FoodAnalysisServiceImpl implements FoodAnalysisService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(FoodAnalysisServiceImpl.class);
 	private static final List<String> SUPPORTED_TYPES = List.of(
 			MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, "image/webp");
 
 	private final FoodImageAnalyzerService analyzer;
+	private final MealHistoryService mealHistoryService;
 	private final long maxImageSizeBytes;
 
 	public FoodAnalysisServiceImpl(
 			FoodImageAnalyzerService analyzer,
+			MealHistoryService mealHistoryService,
 			@Value("${food-analysis.max-image-size:10MB}") DataSize maxImageSize) {
 		this.analyzer = analyzer;
+		this.mealHistoryService = mealHistoryService;
 		this.maxImageSizeBytes = maxImageSize.toBytes();
 	}
 
 	@Override
-	public FoodAnalysisResponse analyze(MultipartFile image) {
+	public MealResponse analyze(MultipartFile image, MealGoal goal) {
+		MealGoal effectiveGoal = goal == null ? MealGoal.BALANCED_EATING : goal;
 		if (image == null || image.isEmpty()) {
 			throw new InvalidFoodImageException("An image file is required.");
 		}
@@ -69,20 +73,24 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
 
 		FoodAnalysisResponse modelResponse;
 		try {
-			modelResponse = analyzer.analyze(imageBytes, MediaType.parseMediaType(contentType));
+			modelResponse = analyzer.analyze(imageBytes, MediaType.parseMediaType(contentType), effectiveGoal);
 		}
 		catch (RuntimeException exception) {
-			LOGGER.error("Food image analysis provider request failed.", exception);
 			throw new FoodAnalysisProviderException(
 					"The food image analysis provider could not process the image.", exception);
 		}
 
-		return validateAndNormalize(modelResponse);
+		return mealHistoryService.save(
+				contentType.toLowerCase(Locale.ROOT),
+				imageBytes,
+				validateAndNormalize(modelResponse),
+				effectiveGoal);
 	}
 
 	private FoodAnalysisResponse validateAndNormalize(FoodAnalysisResponse response) {
 		if (response == null || response.foods() == null
-				|| response.balanceAssessment() == null || response.balanceAssessment().isBlank()) {
+				|| response.balanceAssessment() == null || response.balanceAssessment().isBlank()
+				|| response.goalAssessment() == null || response.goalAssessment().isBlank()) {
 			throw new FoodAnalysisProviderException("The food image analysis provider returned an invalid response.");
 		}
 
@@ -115,7 +123,8 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
 				true,
 				true,
 				response.isMealBalanced(),
-				response.balanceAssessment());
+				response.balanceAssessment(),
+				response.goalAssessment());
 	}
 
 	private boolean matchesImageType(byte[] bytes, String contentType) {

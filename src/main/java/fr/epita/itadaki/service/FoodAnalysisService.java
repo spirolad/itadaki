@@ -2,9 +2,10 @@ package fr.epita.itadaki.service;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import fr.epita.itadaki.model.FoodAnalysisResponse;
+import fr.epita.itadaki.model.MealGoal;
+import fr.epita.itadaki.model.MealResponse;
 
 public interface FoodAnalysisService {
 
-	FoodAnalysisResponse analyze(MultipartFile image);
+	MealResponse analyze(MultipartFile image, MealGoal goal);
 }

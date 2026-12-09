@@ -1,23 +1,17 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'tailwindcss' source('./app');
 
 :root {
   color-scheme: light;
-  font-family: var(--bs-body-font-family);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   color: #242a24;
   background: #f7f7f2;
-  --bs-primary: #336d4b;
-  --bs-primary-rgb: 51, 109, 75;
-  --bs-success: #336d4b;
-  --bs-success-rgb: 51, 109, 75;
-}
-
-.btn-success {
-  --bs-btn-bg: #336d4b;
-  --bs-btn-border-color: #336d4b;
-  --bs-btn-hover-bg: #28583c;
-  --bs-btn-hover-border-color: #28583c;
-  --bs-btn-active-bg: #28583c;
-  --bs-btn-active-border-color: #28583c;
 }
 
 * {
@@ -25,7 +19,6 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background: #f7f7f2;
@@ -33,7 +26,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 

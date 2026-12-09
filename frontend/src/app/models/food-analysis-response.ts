@@ -1,3 +1,5 @@
+import { MealGoal } from './meal-goal';
+
 export interface FoodEstimate {
   name: string;
   estimatedCalories: number;
@@ -16,4 +18,18 @@ export interface FoodAnalysisResponse {
   macrosAreEstimates: boolean;
   isMealBalanced: boolean | null;
   balanceAssessment: string;
+  goalAssessment: string | null;
+}
+
+export interface MealResponse {
+  id: string;
+  createdAt: string;
+  correctedAt: string | null;
+  goal: MealGoal;
+  analysis: FoodAnalysisResponse;
+}
+
+export interface MealDetailsResponse extends MealResponse {
+  imageContentType: string;
+  imageBase64: string;
 }
