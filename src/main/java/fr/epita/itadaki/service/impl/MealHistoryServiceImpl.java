@@ -10,9 +10,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import lombok.RequiredArgsConstructor;
 
 import fr.epita.itadaki.entity.MealEntity;
@@ -25,8 +22,8 @@ import fr.epita.itadaki.model.MealImage;
 import fr.epita.itadaki.model.MealBalanceAssessment;
 import fr.epita.itadaki.model.MealGoal;
 import fr.epita.itadaki.model.MealResponse;
-import fr.epita.itadaki.service.FoodImageAnalyzerService;
 import fr.epita.itadaki.repository.MealRepository;
+import fr.epita.itadaki.service.FoodImageAnalyzerService;
 import fr.epita.itadaki.service.MealHistoryService;
 
 @Service
@@ -37,7 +34,6 @@ public class MealHistoryServiceImpl implements MealHistoryService {
 	private static final int MAX_FOOD_NAME_LENGTH = 200;
 
 	private final MealRepository mealRepository;
-	private final ObjectMapper objectMapper = new ObjectMapper();
 	private final FoodImageAnalyzerService foodImageAnalyzerService;
 
 	@Override
@@ -50,9 +46,9 @@ public class MealHistoryServiceImpl implements MealHistoryService {
 		MealEntity meal = new MealEntity(
 				imageContentType,
 				Base64.getEncoder().encodeToString(image),
-				writeAnalysis(analysis),
+				analysis,
 				goal);
-		return toResponse(mealRepository.save(meal), analysis);
+		return toResponse(mealRepository.save(meal));
 	}
 
 	@Override
@@ -64,7 +60,7 @@ public class MealHistoryServiceImpl implements MealHistoryService {
 		return mealRepository
 				.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtDesc(start, end)
 				.stream()
-				.map(meal -> toResponse(meal, readAnalysis(meal.getAnalysisJson())))
+				.map(this::toResponse)
 				.toList();
 	}
 
@@ -78,7 +74,7 @@ public class MealHistoryServiceImpl implements MealHistoryService {
 				meal.getCorrectedAt(),
 				meal.getImageContentType(),
 				meal.getImageBase64(),
-				readAnalysis(meal.getAnalysisJson()));
+				meal.getAnalysis().toResponse());
 	}
 
 	@Override
@@ -116,8 +112,8 @@ public class MealHistoryServiceImpl implements MealHistoryService {
 				assessment.isMealBalanced(),
 				assessment.balanceAssessment(),
 				assessment.goalAssessment());
-		meal.correctAnalysis(writeAnalysis(corrected));
-		return toResponse(meal, corrected);
+		meal.correctAnalysis(corrected);
+		return toResponse(meal);
 	}
 
 	private FoodAnalysisResponse normalizeCorrection(List<FoodAnalysisResponse.FoodEstimate> foods) {
@@ -160,26 +156,13 @@ public class MealHistoryServiceImpl implements MealHistoryService {
 		return mealRepository.findById(id).orElseThrow(() -> new MealNotFoundException(id));
 	}
 
-	private MealResponse toResponse(MealEntity meal, FoodAnalysisResponse analysis) {
-		return new MealResponse(meal.getId(), meal.getCreatedAt(), meal.getCorrectedAt(), meal.getGoal(), analysis);
-	}
-
-	private String writeAnalysis(FoodAnalysisResponse analysis) {
-		try {
-			return objectMapper.writeValueAsString(analysis);
-		}
-		catch (JsonProcessingException exception) {
-			throw new IllegalStateException("Could not store the meal analysis.", exception);
-		}
-	}
-
-	private FoodAnalysisResponse readAnalysis(String json) {
-		try {
-			return objectMapper.readValue(json, FoodAnalysisResponse.class);
-		}
-		catch (JsonProcessingException exception) {
-			throw new IllegalStateException("Could not read the stored meal analysis.", exception);
-		}
+	private MealResponse toResponse(MealEntity meal) {
+		return new MealResponse(
+				meal.getId(),
+				meal.getCreatedAt(),
+				meal.getCorrectedAt(),
+				meal.getGoal(),
+				meal.getAnalysis().toResponse());
 	}
 
 }

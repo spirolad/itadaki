@@ -23,6 +23,8 @@ import fr.epita.itadaki.service.MealHistoryService;
 @Service
 public class FoodAnalysisServiceImpl implements FoodAnalysisService {
 
+	private static final int MAX_FOOD_NAME_LENGTH = 200;
+
 	private static final List<String> SUPPORTED_TYPES = List.of(
 			MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, "image/webp");
 
@@ -100,6 +102,7 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
 		int totalProtein = 0;
 		for (FoodAnalysisResponse.FoodEstimate food : response.foods()) {
 			if (food == null || food.name() == null || food.name().isBlank()
+					|| food.name().length() > MAX_FOOD_NAME_LENGTH
 					|| food.estimatedCalories() < 0 || food.estimatedFatGrams() < 0
 					|| food.estimatedCarbohydrateGrams() < 0 || food.estimatedProteinGrams() < 0) {
 				throw new FoodAnalysisProviderException("The food image analysis provider returned an invalid response.");
