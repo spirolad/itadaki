@@ -1,5 +1,6 @@
 package fr.epita.itadaki.controller;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -52,6 +53,11 @@ public class FoodAnalysisExceptionHandler {
 		return new ErrorResponse("MEAL_NOT_FOUND", "The requested meal was not found.");
 	}
 
-	public record ErrorResponse(String code, String message) {
+	@Schema(description = "Erreur retournée par l’API.")
+	public record ErrorResponse(
+			@Schema(description = "Code stable permettant d’identifier l’erreur.", example = "INVALID_IMAGE")
+			String code,
+			@Schema(description = "Détail de l’erreur.")
+			String message) {
 	}
 }
