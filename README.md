@@ -11,6 +11,58 @@ Le dépôt contient deux applications lancées séparément :
 
 La persistance est relationnelle : un `MealEntity` possède une analyse `MealAnalysisEntity`, qui contient les estimations sous forme de `FoodEstimateEntity`. Les modèles exposés par l’API sont des records distincts des entités JPA. Les repas conservent aussi l’image source et l’objectif choisi.
 
+## Schéma UML
+
+Parcours des requêtes à partir du contrôleur jusqu’à l’analyse et à la persistance. Les exceptions et l’interface utilisateur sont omises.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class FoodAnalysisController {
+        +analyze(image, goal)
+        +getWeek(date)
+        +getMeal(id)
+        +getMealImage(id)
+        +correctMeal(id, correction)
+    }
+    interface FoodAnalysisService
+    interface MealHistoryService
+    interface FoodImageAnalyzerService
+    class FoodAnalysisServiceImpl {
+        +analyze(image, goal)
+    }
+    class MealHistoryServiceImpl {
+        +save(image, analysis, goal)
+        +getWeek(date)
+        +correct(id, foods)
+    }
+    class SpringAiFoodImageAnalyzerService {
+        +analyze(image, goal)
+        +assessBalance(analysis, goal)
+    }
+    class MealRepository
+    class MealEntity
+    class MealAnalysisEntity
+    class FoodEstimateEntity
+    class MealGoal
+
+    FoodAnalysisController --> FoodAnalysisService : analyse
+    FoodAnalysisController --> MealHistoryService : historique / détails / correction
+    FoodAnalysisServiceImpl ..|> FoodAnalysisService
+    MealHistoryServiceImpl ..|> MealHistoryService
+    SpringAiFoodImageAnalyzerService ..|> FoodImageAnalyzerService
+    FoodAnalysisServiceImpl --> FoodImageAnalyzerService : valide puis analyse l’image
+    FoodAnalysisServiceImpl --> MealHistoryService : enregistre le résultat
+    MealHistoryServiceImpl --> MealRepository : charge / persiste le repas
+    MealHistoryServiceImpl --> FoodImageAnalyzerService : réévalue après correction
+    MealHistoryServiceImpl --> MealEntity : met à jour la correction
+    MealRepository ..> MealEntity : persistance
+    MealEntity "1" *-- "1" MealAnalysisEntity : analysis
+    MealAnalysisEntity "1" *-- "0..*" FoodEstimateEntity : foods
+    MealEntity --> MealGoal : objectif
+```
+
 ## Démarrage local
 
 Prérequis : Java 25, Node.js 24+ et npm.
