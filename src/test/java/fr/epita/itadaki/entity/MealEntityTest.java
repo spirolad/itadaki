@@ -1,5 +1,7 @@
 package fr.epita.itadaki.entity;
 
+import java.util.List;
+
 import fr.epita.itadaki.model.FoodAnalysisResponse;
 import fr.epita.itadaki.model.MealGoal;
 import org.junit.jupiter.api.Test;
@@ -24,7 +26,7 @@ class MealEntityTest {
 
 	@Test
 	void correctAnalysis_NoAnalysis_ThrowsException() {
-		MealEntity meal = new MealEntity("image/jpeg", "base64", null, MealGoal.BALANCED_EATING);
+		MealEntity meal = new MealEntity();
 		FoodAnalysisResponse response = new FoodAnalysisResponse(
 				List.of(), 0, 0, 0, 0, true, true, true, "Balanced", "Good");
 
@@ -33,7 +35,7 @@ class MealEntityTest {
 
 	@Test
 	void getGoal_Null_ReturnsBalancedEating() {
-		MealEntity meal = new MealEntity("image/jpeg", "base64", null, null);
+		MealEntity meal = new MealEntity();
 		assertEquals(MealGoal.BALANCED_EATING, meal.getGoal());
 	}
 }

@@ -1,5 +1,7 @@
 package fr.epita.itadaki.entity;
 
+import java.util.List;
+
 import fr.epita.itadaki.model.FoodAnalysisResponse;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,7 +23,7 @@ class MealAnalysisEntityTest {
 		assertEquals(10, entity.getTotalEstimatedProteinGrams());
 		assertTrue(entity.isCaloriesAreEstimates());
 		assertTrue(entity.isMacrosAreEstimates());
-		assertTrue(entity.isMealBalanced());
+		assertEquals(Boolean.TRUE, entity.getIsMealBalanced());
 		assertEquals("Balanced", entity.getBalanceAssessment());
 		assertEquals("Good", entity.getGoalAssessment());
 		assertEquals(1, entity.getFoods().size());

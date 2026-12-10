@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
@@ -57,7 +58,7 @@ class MealHistoryServiceImplTest {
 		MealResponse response = mealHistoryService.save("image/jpeg", image, analysis, goal);
 
 		assertNotNull(response);
-		assertEquals(goal, response.getGoal());
+		assertEquals(goal, response.goal());
 	}
 
 	@Test
@@ -90,23 +91,24 @@ class MealHistoryServiceImplTest {
 		MealDetailsResponse response = mealHistoryService.getMeal("1");
 
 		assertNotNull(response);
-		assertEquals("1", response.getId());
+		assertEquals(meal.getId(), response.id());
 	}
 
 	@Test
 	void getMealImage_Success() {
 		byte[] imageBytes = "test".getBytes();
-		MealEntity meal = new MealEntity("image/jpeg", Base64.getEncoder().encodeToString(imageBytes), null, null);
+		MealEntity meal = new MealEntity(
+				"image/jpeg", Base64.getEncoder().encodeToString(imageBytes), emptyAnalysis(), MealGoal.BALANCED_EATING);
 		when(mealRepository.findById("1")).thenReturn(java.util.Optional.of(meal));
 
 		MealImage result = mealHistoryService.getMealImage("1");
 
-		assertArrayEquals(imageBytes, result.image());
+		assertArrayEquals(imageBytes, result.bytes());
 	}
 
 	@Test
 	void getMealImage_InvalidBase64_ThrowsIllegalStateException() {
-		MealEntity meal = new MealEntity("image/jpeg", "!!!NotBase64!!!", null, null);
+		MealEntity meal = new MealEntity("image/jpeg", "!!!NotBase64!!!", emptyAnalysis(), MealGoal.BALANCED_EATING);
 		when(mealRepository.findById("1")).thenReturn(java.util.Optional.of(meal));
 
 		assertThrows(IllegalStateException.class, () -> mealHistoryService.getMealImage("1"));
@@ -114,7 +116,9 @@ class MealHistoryServiceImplTest {
 
 	@Test
 	void correct_Success() {
-		MealEntity meal = new MealEntity("image/jpeg", "base64", null, MealGoal.BALANCED_EATING);
+		FoodAnalysisResponse original = new FoodAnalysisResponse(
+				List.of(), 0, 0, 0, 0, true, true, true, "Balanced", "Good");
+		MealEntity meal = new MealEntity("image/jpeg", "base64", original, MealGoal.BALANCED_EATING);
 		when(mealRepository.findById("1")).thenReturn(java.util.Optional.of(meal));
 
 		MealCorrectionRequest correction = new MealCorrectionRequest(List.of(new FoodAnalysisResponse.FoodEstimate("Corrected", 100, 10, 10, 10)));
@@ -125,6 +129,7 @@ class MealHistoryServiceImplTest {
 		MealResponse response = mealHistoryService.correct("1", correction);
 
 		assertNotNull(response);
+		assertEquals(100, response.analysis().totalEstimatedCalories());
 	}
 
 	@Test
@@ -134,7 +139,8 @@ class MealHistoryServiceImplTest {
 
 	@Test
 	void correct_TooManyFoods_ThrowsInvalidMealCorrectionException() {
-		List<FoodAnalysisResponse.FoodEstimate> foods = List.of(new FoodAnalysisResponse.FoodEstimate("Food", 10, 10, 10, 10));
+		List<FoodAnalysisResponse.FoodEstimate> foods = new ArrayList<>();
+		foods.add(new FoodAnalysisResponse.FoodEstimate("Food", 10, 10, 10, 10));
 		for (int i = 0; i < 100; i++) {
 			foods.add(new FoodAnalysisResponse.FoodEstimate("Food" + i, 10, 10, 10, 10));
 		}
@@ -145,13 +151,25 @@ class MealHistoryServiceImplTest {
 
 	@Test
 	void correct_InvalidFoodData_ThrowsInvalidMealCorrectionException() {
+		when(mealRepository.findById("1")).thenReturn(java.util.Optional.of(existingMeal()));
 		MealCorrectionRequest correction = new MealCorrectionRequest(List.of(new FoodAnalysisResponse.FoodEstimate("Bad", -1, -1, -1, -1)));
 		assertThrows(InvalidMealCorrectionException.class, () -> mealHistoryService.correct("1", correction));
 	}
 
 	@Test
 	void correct_Overflow_ThrowsInvalidMealCorrectionException() {
-		MealCorrectionRequest correction = new MealCorrectionRequest(List.of(new FoodAnalysisResponse.FoodEstimate("Over", Integer.MAX_VALUE, 0, 0, 0), new FoodAnalysisResponse.FoodEstimate("Over", Integer.MAX_VALUE, 0, 0, 0))));
+		when(mealRepository.findById("1")).thenReturn(java.util.Optional.of(existingMeal()));
+		MealCorrectionRequest correction = new MealCorrectionRequest(List.of(
+				new FoodAnalysisResponse.FoodEstimate("Over", Integer.MAX_VALUE, 0, 0, 0),
+				new FoodAnalysisResponse.FoodEstimate("Over", Integer.MAX_VALUE, 0, 0, 0)));
 		assertThrows(InvalidMealCorrectionException.class, () -> mealHistoryService.correct("1", correction));
+	}
+
+	private MealEntity existingMeal() {
+		return new MealEntity("image/jpeg", "base64", emptyAnalysis(), MealGoal.BALANCED_EATING);
+	}
+
+	private FoodAnalysisResponse emptyAnalysis() {
+		return new FoodAnalysisResponse(List.of(), 0, 0, 0, 0, true, true, true, "Balanced", "Good");
 	}
 }

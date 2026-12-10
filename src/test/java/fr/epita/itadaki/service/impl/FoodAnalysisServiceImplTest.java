@@ -6,16 +6,13 @@ import static org.mockito.Mockito.*;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.convert.ConversionService;
 import org.springframework.http.MediaType;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.util.unit.DataSize;
 
@@ -76,7 +73,7 @@ class FoodAnalysisServiceImplTest {
 	}
 
 	@Test
-	void analyze_WithInvalidBytes_ThrowsInvalidFoodImageException() {
+	void analyze_WithInvalidBytes_ThrowsInvalidFoodImageException() throws Exception {
 		MultipartFile image = mock(MultipartFile.class);
 		when(image.isEmpty()).thenReturn(false);
 		when(image.getSize()).thenReturn(100L);
@@ -86,7 +83,7 @@ class FoodAnalysisServiceImplTest {
 	}
 
 	@Test
-	void analyze_WithEmptyBytes_ThrowsInvalidFoodImageException() {
+	void analyze_WithEmptyBytes_ThrowsInvalidFoodImageException() throws Exception {
 		MultipartFile image = mock(MultipartFile.class);
 		when(image.isEmpty()).thenReturn(false);
 		when(image.getSize()).thenReturn(0L);
@@ -96,7 +93,7 @@ class FoodAnalysisServiceImplTest {
 	}
 
 	@Test
-	void analyze_WithInvalidImageType_ThrowsInvalidFoodImageException() {
+	void analyze_WithInvalidImageType_ThrowsInvalidFoodImageException() throws Exception {
 		byte[] invalidBytes = new byte[]{0x00, 0x01, 0x02};
 		MultipartFile image = mock(MultipartFile.class);
 		when(image.isEmpty()).thenReturn(false);
@@ -107,8 +104,8 @@ class FoodAnalysisServiceImplTest {
 	}
 
 	@Test
-	void analyze_WithProviderError_ThrowsFoodAnalysisProviderException() {
-		byte[] bytes = new byte[]{0xff, (byte) 0xd8, (byte) 0xff};
+	void analyze_WithProviderError_ThrowsFoodAnalysisProviderException() throws Exception {
+		byte[] bytes = new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff};
 		MultipartFile image = mock(MultipartFile.class);
 		when(image.isEmpty()).thenReturn(false);
 		when(image.getSize()).thenReturn((long) bytes.length);
@@ -121,8 +118,8 @@ class FoodAnalysisServiceImplTest {
 	}
 
 	@Test
-	void analyze_Success() {
-		byte[] bytes = new byte[]{0xff, (byte) 0xd8, (byte) 0xff};
+	void analyze_Success() throws Exception {
+		byte[] bytes = new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff};
 		MultipartFile image = mock(MultipartFile.class);
 		when(image.isEmpty()).thenReturn(false);
 		when(image.getSize()).thenReturn((long) bytes.length);
@@ -134,7 +131,8 @@ class FoodAnalysisServiceImplTest {
 				50, 0, 10, 1, true, true, true, "Balanced", "Good");
 
 		when(analyzer.analyze(any(), any(), any())).thenReturn(response);
-		when(mealHistoryService.save(anyString(), any(), any(), any())).thenReturn(new MealResponse());
+		when(mealHistoryService.save(anyString(), any(), any(), any())).thenReturn(
+				new MealResponse("meal-1", null, null, MealGoal.BALANCED_EATING, response));
 
 		MealResponse result = foodAnalysisService.analyze(image, MealGoal.BALANCED_EATING);
 		assertNotNull(result);
@@ -142,14 +140,20 @@ class FoodAnalysisServiceImplTest {
 	}
 
 	@Test
-	void validateAndNormalize_WithNullResponse_ThrowsFoodAnalysisProviderException() {
-		assertThrows(FoodAnalysisProviderException.class, () -> foodAnalysisService.analyze(mock(MultipartFile.class), MealGoal.BALANCED_EATING));
-		// This is a bit hard to test directly since analyze handles it.
-		// Let's use reflection or just assume the logic is correct if analyze doesn't throw.
+	void validateAndNormalize_WithNullResponse_ThrowsFoodAnalysisProviderException() throws Exception {
+		byte[] bytes = {(byte) 0xff, (byte) 0xd8, (byte) 0xff};
+		MultipartFile image = mock(MultipartFile.class);
+		when(image.isEmpty()).thenReturn(false);
+		when(image.getSize()).thenReturn((long) bytes.length);
+		when(image.getContentType()).thenReturn(MediaType.IMAGE_JPEG_VALUE);
+		when(image.getBytes()).thenReturn(bytes);
+		when(analyzer.analyze(any(), any(), any())).thenReturn(null);
+
+		assertThrows(FoodAnalysisProviderException.class, () -> foodAnalysisService.analyze(image, MealGoal.BALANCED_EATING));
 	}
 
 	@Test
-	void validateAndNormalize_WithInvalidData_ThrowsFoodAnalysisProviderException() {
+	void validateAndNormalize_WithInvalidData_ThrowsFoodAnalysisProviderException() throws Exception {
 		// We can test this by mocking the analyzer to return an invalid response
 		FoodAnalysisResponse response = new FoodAnalysisResponse(
 				List.of(new FoodAnalysisResponse.FoodEstimate("", -1, -1, -1, -1)),
@@ -161,13 +165,13 @@ class FoodAnalysisServiceImplTest {
 		when(image.isEmpty()).thenReturn(false);
 		when(image.getSize()).thenReturn(100L);
 		when(image.getContentType()).thenReturn(MediaType.IMAGE_JPEG_VALUE);
-		when(image.getBytes()).thenReturn(new byte[]{0xff, (byte) 0xd8, (byte) 0xff});
+		when(image.getBytes()).thenReturn(new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff});
 
 		assertThrows(FoodAnalysisProviderException.class, () -> foodAnalysisService.analyze(image, MealGoal.BALANCED_EATING));
 	}
 
 	@Test
-	void validateAndNormalize_WithOverflow_ThrowsFoodAnalysisProviderException() {
+	void validateAndNormalize_WithOverflow_ThrowsFoodAnalysisProviderException() throws Exception {
 		FoodAnalysisResponse.FoodEstimate food = new FoodAnalysisResponse.FoodEstimate("Overload", Integer.MAX_VALUE, 0, 0, 0);
 		FoodAnalysisResponse response = new FoodAnalysisResponse(
 				List.of(food, food),
@@ -179,7 +183,7 @@ class FoodAnalysisServiceImplTest {
 		when(image.isEmpty()).thenReturn(false);
 		when(image.getSize()).thenReturn(100L);
 		when(image.getContentType()).thenReturn(MediaType.IMAGE_JPEG_VALUE);
-		when(image.getBytes()).thenReturn(new byte[]{0xff, (byte) 0xd8, (byte) 0xff});
+		when(image.getBytes()).thenReturn(new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff});
 
 		assertThrows(FoodAnalysisProviderException.class, () -> foodAnalysisService.analyze(image, MealGoal.BALANCED_EATING));
 	}
