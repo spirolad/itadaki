@@ -26,9 +26,6 @@ classDiagram
         +getMealImage(id)
         +correctMeal(id, correction)
     }
-    interface FoodAnalysisService
-    interface MealHistoryService
-    interface FoodImageAnalyzerService
     class FoodAnalysisServiceImpl {
         +analyze(image, goal)
     }
@@ -47,15 +44,12 @@ classDiagram
     class FoodEstimateEntity
     class MealGoal
 
-    FoodAnalysisController --> FoodAnalysisService : analyse
-    FoodAnalysisController --> MealHistoryService : historique / détails / correction
-    FoodAnalysisServiceImpl ..|> FoodAnalysisService
-    MealHistoryServiceImpl ..|> MealHistoryService
-    SpringAiFoodImageAnalyzerService ..|> FoodImageAnalyzerService
-    FoodAnalysisServiceImpl --> FoodImageAnalyzerService : valide puis analyse l’image
-    FoodAnalysisServiceImpl --> MealHistoryService : enregistre le résultat
+    FoodAnalysisController --> FoodAnalysisServiceImpl : analyse
+    FoodAnalysisController --> MealHistoryServiceImpl : historique / détails / correction
+    FoodAnalysisServiceImpl --> SpringAiFoodImageAnalyzerService : valide puis analyse l’image
+    FoodAnalysisServiceImpl --> MealHistoryServiceImpl : enregistre le résultat
     MealHistoryServiceImpl --> MealRepository : charge / persiste le repas
-    MealHistoryServiceImpl --> FoodImageAnalyzerService : réévalue après correction
+    MealHistoryServiceImpl --> SpringAiFoodImageAnalyzerService : réévalue après correction
     MealHistoryServiceImpl --> MealEntity : met à jour la correction
     MealRepository ..> MealEntity : persistance
     MealEntity "1" *-- "1" MealAnalysisEntity : analysis
